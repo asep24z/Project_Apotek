@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <!-- Yellow Outer Circle with thick pink border -->
+  <circle cx="250" cy="250" r="230" fill="#FFF200" stroke="#E91E63" stroke-width="25" />
+  
+  <!-- Outer Dark Ring -->
+  <circle cx="250" cy="250" r="242" fill="none" stroke="#4A5568" stroke-width="2" />
+  
+  <!-- Medical Cross Icon at the top -->
+  <g fill="#E91E63">
+    <rect x="238" y="100" width="24" height="70" rx="5" />
+    <rect x="215" y="123" width="70" height="24" rx="5" />
+  </g>
+  
+  <!-- "Apotek" Text in Red Cursive Style -->
+  <text x="250" y="245" font-family="'Brush Script MT', cursive, sans-serif" font-size="75" font-weight="bold" fill="#D32F2F" text-anchor="middle" font-style="italic">Apotek</text>
+  
+  <!-- "KURNIA" Text in Bold White Block with thick shadow -->
+  <text x="250" y="325" font-family="'Arial Black', 'Impact', sans-serif" font-size="92" font-weight="900" fill="#000000" text-anchor="middle" opacity="0.3" dx="5" dy="5">KURNIA</text>
+  <text x="250" y="325" font-family="'Arial Black', 'Impact', sans-serif" font-size="92" font-weight="900" fill="#FFFFFF" stroke="#000000" stroke-width="4" text-anchor="middle">KURNIA</text>
+  
+  <!-- Contacts/Location Info at the bottom -->
+  <text x="250" y="380" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#1A202C" text-anchor="middle">📸 Apotek Kurnia   🟢 082115686365</text>
+  <text x="250" y="415" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#1A365D" text-anchor="middle">Jl. Raya Sempur - Plered - Purwakarta</text>
+</svg>
