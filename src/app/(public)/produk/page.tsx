@@ -1,11 +1,30 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, useCallback, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { CATEGORIES, PRODUCTS } from "@/lib/constants";
 import { ProductCard } from "@/components/features/ProductCard";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { Product } from "@/types";
 import Swal from "sweetalert2";
+import {
+  SlidersHorizontal,
+  Grid,
+  SearchX,
+  X,
+  MessageCircle,
+  ChevronRight,
+  RotateCcw,
+  Loader2,
+} from "lucide-react";
+
+interface ApiCategory {
+  id: number;
+  name: string;
+  slug: string;
+  icon: string;
+  colorClass: string;
+  textColorClass: string;
+}
 
 // Skeleton Loader component
 const CatalogSkeleton = () => (
@@ -44,35 +63,101 @@ const CatalogContent = () => {
   const [sortOption, setSortOption] = useState("default");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
-  // Filter products based on category and search query
-  const filteredProducts = PRODUCTS.filter((product) => {
-    const matchesCategory =
-      activeCategorySlug === "" || product.category === activeCategorySlug;
-    
-    const matchesSearch =
-      searchQuery === "" ||
-      product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product.brand.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product.description.toLowerCase().includes(searchQuery.toLowerCase());
+  // Real data state
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<ApiCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [totalCount, setTotalCount] = useState(0);
 
-    return matchesCategory && matchesSearch;
-  });
+  // Map sort option to API sort param
+  const sortApiMap: Record<string, string> = {
+    default: "terbaru",
+    "price-asc": "termurah",
+    "price-desc": "termahal",
+    "name-asc": "nama-asc",
+    "name-desc": "terbaru",
+    terlaris: "terlaris",
+  };
 
-  // Sort products
-  const sortedProducts = [...filteredProducts].sort((a, b) => {
-    switch (sortOption) {
-      case "price-asc":
-        return a.price - b.price;
-      case "price-desc":
-        return b.price - a.price;
-      case "name-asc":
-        return a.name.localeCompare(b.name);
-      case "name-desc":
-        return b.name.localeCompare(a.name);
-      default:
-        return 0; // retain default ordering from dataset
+  // Fetch products from real API
+  const fetchProducts = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (searchQuery.trim()) params.set("q", searchQuery.trim());
+      if (activeCategorySlug) params.set("category", activeCategorySlug);
+      params.set("sort", sortApiMap[sortOption] || "terbaru");
+      params.set("limit", "50");
+
+      const res = await fetch(`/api/products?${params.toString()}`);
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data)) {
+        const mapped: Product[] = json.data.map((p: any) => ({
+          id: String(p.id),
+          name: p.name,
+          slug: p.slug,
+          brand: p.brand,
+          category: p.category ? p.category.slug : "",
+          price: p.price,
+          originalPrice: p.originalPrice ?? null,
+          stock: p.stock,
+          description: p.description,
+          imageUrl: p.imageUrl,
+          requiresPrescription: p.requiresPrescription,
+          badge: p.badge ?? null,
+          deliveryOptions:
+            typeof p.deliveryOptions === "string"
+              ? JSON.parse(p.deliveryOptions)
+              : p.deliveryOptions ?? ["Reguler"],
+          totalSold: p.totalSold ?? 0,
+        }));
+        setProducts(mapped);
+        setTotalCount(json.count ?? mapped.length);
+      } else {
+        setProducts([]);
+        setTotalCount(0);
+      }
+    } catch (err) {
+      console.error("Gagal mengambil data katalog:", err);
+      setProducts([]);
+      setTotalCount(0);
+    } finally {
+      setLoading(false);
     }
-  });
+  }, [searchQuery, activeCategorySlug, sortOption]);
+
+  // Fetch categories from real API
+  const fetchCategories = useCallback(async () => {
+    try {
+      const res = await fetch("/api/categories");
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data)) {
+        setCategories(json.data);
+      }
+    } catch (err) {
+      console.error("Gagal mengambil kategori:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCategories();
+  }, [fetchCategories]);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
+
+  const triggerToast = (message: string) => {
+    Swal.fire({
+      toast: true,
+      position: "bottom-end",
+      icon: "success",
+      title: message,
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+    });
+  };
 
   const handleCategorySelect = (slug: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -89,171 +174,176 @@ const CatalogContent = () => {
     router.push("/produk");
   };
 
-  const triggerToast = (message: string) => {
-    Swal.fire({
-      toast: true,
-      position: "bottom-end",
-      icon: "success",
-      title: message,
-      showConfirmButton: false,
-      timer: 3000,
-      timerProgressBar: true,
-    });
-  };
-
   // Find active category details
-  const activeCategory = CATEGORIES.find((cat) => cat.slug === activeCategorySlug);
+  const activeCategory = categories.find((cat) => cat.slug === activeCategorySlug);
 
   return (
-    <div className="bg-[#fcfcfa] text-slate-800 min-h-screen py-8">
+    <div className="bg-[#F3FFFD] text-slate-800 min-h-screen py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb & Header */}
-        <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-1.5 text-xs font-bold text-slate-400 mb-1">
-              <span className="hover:underline cursor-pointer" onClick={() => router.push("/")}>Beranda</span>
-              <span>/</span>
-              <span className="text-slate-650">Produk</span>
-              {activeCategorySlug && (
-                <>
-                  <span>/</span>
-                  <span className="text-[#E91E63] capitalize">{activeCategory?.name}</span>
-                </>
-              )}
+        <ScrollReveal variant="fade-down">
+          <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-400 mb-1">
+                <span className="hover:underline cursor-pointer" onClick={() => router.push("/")}>Beranda</span>
+                <ChevronRight className="w-3 h-3 text-slate-300" />
+                <span className="text-slate-650">Produk</span>
+                {activeCategorySlug && (
+                  <>
+                    <ChevronRight className="w-3 h-3 text-slate-300" />
+                    <span className="text-primary capitalize">{activeCategory?.name || activeCategorySlug}</span>
+                  </>
+                )}
+              </div>
+              
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                {searchQuery ? `Hasil Pencarian: "${searchQuery}"` : activeCategory?.name || "Katalog Obat Lengkap"}
+              </h1>
+              <p className="text-xs text-slate-500 font-bold mt-0.5">
+                {loading ? "Memuat produk..." : `Menampilkan ${totalCount} produk kesehatan berkualitas`}
+              </p>
             </div>
-            
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              {searchQuery ? `Hasil Pencarian: "${searchQuery}"` : activeCategory?.name || "Katalog Obat Lengkap"}
-            </h1>
-            <p className="text-xs text-slate-500 font-bold mt-0.5">
-              Menampilkan {sortedProducts.length} produk kesehatan berkualitas
-            </p>
-          </div>
 
-          {/* Sort Dropdown */}
-          <div className="flex items-center gap-3 flex-shrink-0">
-            <span className="text-xs font-bold text-slate-455 hidden sm:inline">Urutkan:</span>
-            <select
-              value={sortOption}
-              onChange={(e) => setSortOption(e.target.value)}
-              className="bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 outline-none focus:border-[#E91E63] transition-colors cursor-pointer shadow-sm"
-            >
-              <option value="default">Rekomendasi</option>
-              <option value="price-asc">Harga Terendah</option>
-              <option value="price-desc">Harga Tertinggi</option>
-              <option value="name-asc">Nama A-Z</option>
-              <option value="name-desc">Nama Z-A</option>
-            </select>
+            {/* Sort Dropdown & Mobile Filter */}
+            <div className="flex items-center gap-3 flex-shrink-0">
+              <span className="text-xs font-bold text-slate-455 hidden sm:inline">Urutkan:</span>
+              <select
+                value={sortOption}
+                onChange={(e) => setSortOption(e.target.value)}
+                className="bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-700 outline-none focus:border-primary transition-colors cursor-pointer shadow-sm"
+              >
+                <option value="default">Terbaru</option>
+                <option value="terlaris">Terlaris</option>
+                <option value="price-asc">Harga Terendah</option>
+                <option value="price-desc">Harga Tertinggi</option>
+                <option value="name-asc">Nama A-Z</option>
+              </select>
 
-            {/* Mobile Filter Toggle Button */}
-            <button
-              onClick={() => setShowMobileFilters(true)}
-              className="lg:hidden bg-white border border-slate-200 p-2.5 rounded-xl text-slate-750 text-xs font-bold flex items-center gap-1.5 shadow-sm active:bg-slate-50"
-            >
-              <span>⚙️</span> Filter
-            </button>
+              {/* Mobile Filter Toggle Button */}
+              <button
+                onClick={() => setShowMobileFilters(true)}
+                className="lg:hidden bg-white border border-slate-200 p-2.5 rounded-xl text-slate-750 text-xs font-bold flex items-center gap-1.5 shadow-sm active:bg-slate-50"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
+                <span>Filter</span>
+              </button>
+            </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Main Grid Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           
           {/* Desktop Filter Sidebar */}
           <aside className="hidden lg:block space-y-6">
-            <div className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm">
-              <h3 className="font-extrabold text-sm text-slate-800 mb-4 pb-2 border-b border-slate-100 flex justify-between items-center">
-                <span>Kategori Medis</span>
-                {(activeCategorySlug || searchQuery) && (
-                  <button
-                    onClick={handleClearFilters}
-                    className="text-[10px] text-red-600 hover:underline font-bold"
-                  >
-                    Hapus Filter
-                  </button>
-                )}
-              </h3>
-              
-              <ul className="space-y-1.5">
-                <li>
-                  <button
-                    onClick={() => handleCategorySelect("")}
-                    className={`w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${
-                      activeCategorySlug === ""
-                        ? "bg-pink-50 text-[#E91E63] border border-pink-100"
-                        : "hover:bg-slate-50 text-slate-650 border border-transparent"
-                    }`}
-                  >
-                    <span>🌐 Semua Kategori</span>
-                    <span className="bg-slate-100 text-slate-500 text-[10px] px-2 py-0.5 rounded-md font-bold">
-                      {PRODUCTS.length}
-                    </span>
-                  </button>
-                </li>
-                {CATEGORIES.map((cat) => {
-                  const count = PRODUCTS.filter((p) => p.category === cat.slug).length;
-                  return (
+            <ScrollReveal variant="fade-up">
+              <div className="bg-white border border-slate-100 rounded-3xl p-6 shadow-sm sticky top-28">
+                <h3 className="font-extrabold text-sm text-slate-800 mb-4 pb-2 border-b border-slate-100 flex justify-between items-center">
+                  <span>Kategori Medis</span>
+                  {(activeCategorySlug || searchQuery) && (
+                    <button
+                      onClick={handleClearFilters}
+                      className="text-[10px] text-red-600 hover:underline font-bold flex items-center gap-1"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Hapus Filter</span>
+                    </button>
+                  )}
+                </h3>
+                
+                <ul className="space-y-1.5">
+                  <li>
+                    <button
+                      onClick={() => handleCategorySelect("")}
+                      className={`w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${
+                        activeCategorySlug === ""
+                          ? "bg-primary-light/40 text-primary border-primary-mid/30"
+                          : "hover:bg-slate-50 text-slate-650 border border-transparent"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <Grid className="w-3.5 h-3.5" />
+                        <span>Semua Kategori</span>
+                      </span>
+                      <span className="bg-slate-100 text-slate-500 text-[10px] px-2 py-0.5 rounded-md font-bold">
+                        {totalCount}
+                      </span>
+                    </button>
+                  </li>
+                  {categories.map((cat) => (
                     <li key={cat.id}>
                       <button
                         onClick={() => handleCategorySelect(cat.slug)}
                         className={`w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between ${
                           activeCategorySlug === cat.slug
-                            ? "bg-pink-50 text-[#E91E63] border border-pink-100"
+                            ? "bg-primary-light/40 text-primary border-primary-mid/30"
                             : "hover:bg-slate-50 text-slate-655 border border-transparent"
                         }`}
                       >
-                        <span className="flex items-center gap-1.5">
-                          <span>{cat.icon}</span> {cat.name}
-                        </span>
-                        <span className="bg-slate-100 text-slate-500 text-[10px] px-2 py-0.5 rounded-md font-bold">
-                          {count}
+                        <span className="flex items-center gap-2">
+                          <span className="text-sm">{cat.icon}</span>
+                          <span>{cat.name}</span>
                         </span>
                       </button>
                     </li>
-                  );
-                })}
-              </ul>
-            </div>
+                  ))}
+                </ul>
+              </div>
+            </ScrollReveal>
           </aside>
 
           {/* Product Grid Area */}
           <div className="lg:col-span-3">
-            {sortedProducts.length > 0 ? (
+            {loading ? (
+              <div className="flex flex-col items-center justify-center py-24 gap-4">
+                <Loader2 className="w-10 h-10 text-primary animate-spin" />
+                <p className="text-slate-500 font-bold text-sm">Memuat katalog produk...</p>
+              </div>
+            ) : products.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                {sortedProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    onAddToCartSuccess={triggerToast}
-                  />
+                {products.map((product, idx) => (
+                  <ScrollReveal key={product.id} variant="fade-up" delay={(idx % 6) * 50}>
+                    <ProductCard
+                      product={product}
+                      onAddToCartSuccess={triggerToast}
+                    />
+                  </ScrollReveal>
                 ))}
               </div>
             ) : (
-              /* Reusable Empty State */
-              <div className="bg-white border border-slate-150 rounded-3xl p-12 text-center shadow-sm flex flex-col items-center justify-center space-y-5">
-                <span className="text-6xl animate-bounce">🔍</span>
-                <div className="space-y-1">
-                  <h3 className="font-extrabold text-lg text-slate-900">Produk Tidak Ditemukan</h3>
-                  <p className="text-slate-500 text-xs font-semibold max-w-sm leading-relaxed">
-                    Maaf, kami tidak dapat menemukan obat atau kategori medis yang sesuai dengan pencarian Anda. Coba kata kunci lain atau hubungi apoteker kami.
-                  </p>
+              /* Empty State */
+              <ScrollReveal variant="scale-up">
+                <div className="bg-white border border-slate-150 rounded-3xl p-12 text-center shadow-sm flex flex-col items-center justify-center space-y-5">
+                  <div className="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center text-slate-400">
+                    <SearchX className="w-10 h-10" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="font-extrabold text-lg text-slate-900">Produk Tidak Ditemukan</h3>
+                    <p className="text-slate-500 text-xs font-semibold max-w-sm leading-relaxed">
+                      {searchQuery || activeCategorySlug
+                        ? "Maaf, kami tidak dapat menemukan obat atau kategori medis yang sesuai. Coba kata kunci lain atau hubungi apoteker kami."
+                        : "Belum ada produk tersedia saat ini. Silakan hubungi apoteker kami untuk informasi lebih lanjut."}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-3 justify-center">
+                    <button
+                      onClick={handleClearFilters}
+                      className="bg-primary hover:bg-primary-dark text-white font-bold text-xs px-6 py-3 rounded-xl transition-all shadow shadow-primary/10"
+                    >
+                      Lihat Semua Produk
+                    </button>
+                    <a
+                      href="https://wa.me/6282115686365"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-6 py-3 rounded-xl transition-all flex items-center gap-1.5"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5 text-primary" />
+                      <span>Tanya Apoteker (WA)</span>
+                    </a>
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-3 justify-center">
-                  <button
-                    onClick={handleClearFilters}
-                    className="bg-[#E91E63] hover:bg-[#C2185B] text-white font-bold text-xs px-6 py-3 rounded-xl transition-all shadow shadow-pink-500/10"
-                  >
-                    Lihat Semua Produk
-                  </button>
-                  <a
-                    href="https://wa.me/6282115686365"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-6 py-3 rounded-xl transition-all"
-                  >
-                    Tanya Apoteker (WA)
-                  </a>
-                </div>
-              </div>
+              </ScrollReveal>
             )}
           </div>
         </div>
@@ -267,38 +357,42 @@ const CatalogContent = () => {
               <button
                 onClick={() => setShowMobileFilters(false)}
                 className="absolute top-4 right-4 w-9 h-9 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-full flex items-center justify-center font-bold"
+                aria-label="Tutup filter"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
               
               <h3 className="font-black text-lg text-slate-900 mb-6 flex items-center gap-2">
-                <span>⚙️</span> Filter Kategori
+                <SlidersHorizontal className="w-5 h-5 text-primary" />
+                <span>Filter Kategori</span>
               </h3>
 
               <ul className="space-y-2">
                 <li>
                   <button
                     onClick={() => handleCategorySelect("")}
-                    className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold transition-all ${
+                    className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                       activeCategorySlug === ""
-                        ? "bg-pink-50 text-[#E91E63] border border-pink-100"
+                        ? "bg-primary-light/40 text-primary border-primary-mid/30"
                         : "bg-slate-50 text-slate-750"
                     }`}
                   >
-                    🌐 Semua Kategori
+                    <Grid className="w-4 h-4" />
+                    <span>Semua Kategori</span>
                   </button>
                 </li>
-                {CATEGORIES.map((cat) => (
+                {categories.map((cat) => (
                   <li key={cat.id}>
                     <button
                       onClick={() => handleCategorySelect(cat.slug)}
                       className={`w-full text-left px-4 py-3 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
                         activeCategorySlug === cat.slug
-                          ? "bg-pink-50 text-[#E91E63] border border-pink-100"
+                          ? "bg-primary-light/40 text-primary border-primary-mid/30"
                           : "bg-slate-50 text-slate-750"
                       }`}
                     >
-                      <span>{cat.icon}</span> {cat.name}
+                      <span className="text-sm">{cat.icon}</span>
+                      <span>{cat.name}</span>
                     </button>
                   </li>
                 ))}
@@ -307,7 +401,7 @@ const CatalogContent = () => {
 
             <button
               onClick={() => setShowMobileFilters(false)}
-              className="w-full bg-[#E91E63] hover:bg-[#C2185B] text-white font-bold text-sm py-4.5 rounded-xl shadow-lg mt-8"
+              className="w-full bg-primary hover:bg-primary-dark text-white font-bold text-sm py-4 rounded-xl shadow-lg mt-8"
             >
               Terapkan Filter
             </button>

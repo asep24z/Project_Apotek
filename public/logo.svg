@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
-  <!-- Yellow Outer Circle with thick pink border -->
-  <circle cx="250" cy="250" r="230" fill="#FFF200" stroke="#E91E63" stroke-width="25" />
+  <!-- Teal Outer Circle with warm accent -->
+  <circle cx="250" cy="250" r="230" fill="#FFD166" stroke="#2A8F85" stroke-width="25" />
   
   <!-- Outer Dark Ring -->
-  <circle cx="250" cy="250" r="242" fill="none" stroke="#4A5568" stroke-width="2" />
+  <circle cx="250" cy="250" r="242" fill="none" stroke="#0F3D3A" stroke-width="2" />
   
   <!-- Medical Cross Icon at the top -->
-  <g fill="#E91E63">
+  <g fill="#2A8F85">
     <rect x="238" y="100" width="24" height="70" rx="5" />
     <rect x="215" y="123" width="70" height="24" rx="5" />
   </g>

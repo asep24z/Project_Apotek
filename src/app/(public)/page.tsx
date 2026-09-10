@@ -6,68 +6,99 @@ import { useCartStore } from "@/store/cartStore";
 import { useAuthStore } from "@/store/authStore";
 import { Product } from "@/types";
 import Swal from "sweetalert2";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { 
+  Store, 
+  Search, 
+  Zap, 
+  ShieldCheck, 
+  Heart, 
+  CreditCard, 
+  Pill, 
+  Sparkles, 
+  Activity, 
+  Baby, 
+  Leaf, 
+  Syringe, 
+  HeartHandshake, 
+  Shield, 
+  Flame, 
+  ArrowRight, 
+  Plus,
+  TrendingUp,
+  Loader2,
+  PackageSearch,
+} from "lucide-react";
 
 interface Category {
-  icon: string;
+  icon: React.ComponentType<{ className?: string }>;
   label: string;
   colorClass: string;
   textClass: string;
   slug: string;
 }
 
-interface Service {
-  icon: string;
-  title: string;
-  desc: string;
-  actionId: string;
-}
-
-interface WhyUs {
-  icon: string;
+interface WhyUsItem {
+  icon: React.ComponentType<{ className?: string }>;
   title: string;
   desc: string;
 }
 
 const categories: Category[] = [
-  { icon: "💊", label: "Obat Bebas", colorClass: "bg-pink-50 border-pink-100", textClass: "text-[#E91E63]", slug: "obat-bebas" },
-  { icon: "🧴", label: "Vitamin & Suplemen", colorClass: "bg-amber-50 border-amber-100", textClass: "text-amber-700", slug: "vitamin-suplemen" },
-  { icon: "🩺", label: "Alat Kesehatan", colorClass: "bg-rose-50 border-rose-100", textClass: "text-rose-700", slug: "alat-kesehatan" },
-  { icon: "🍼", label: "Susu & Nutrisi", colorClass: "bg-orange-50 border-orange-100", textClass: "text-orange-700", slug: "susu-nutrisi" },
-  { icon: "🌿", label: "Herbal & Jamu", colorClass: "bg-yellow-50 border-yellow-100", textClass: "text-yellow-800", slug: "herbal" },
-  { icon: "💉", label: "Vaksinasi", colorClass: "bg-red-50 border-red-100", textClass: "text-red-700", slug: "vaksinasi" },
-  { icon: "🤰", label: "Ibu & Anak", colorClass: "bg-pink-50 border-pink-100", textClass: "text-pink-700", slug: "ibu-anak" },
-  { icon: "🛡️", label: "Kontrasepsi", colorClass: "bg-slate-50 border-slate-100", textClass: "text-slate-700", slug: "kontrasepsi" },
+  { icon: Pill, label: "Obat Bebas", colorClass: "bg-primary-light/40 border-primary-mid/30", textClass: "text-primary", slug: "obat-bebas" },
+  { icon: Sparkles, label: "Vitamin & Suplemen", colorClass: "bg-amber-50 border-amber-100", textClass: "text-amber-700", slug: "vitamin-suplemen" },
+  { icon: Activity, label: "Alat Kesehatan", colorClass: "bg-sky-50 border-sky-100", textClass: "text-sky-700", slug: "alat-kesehatan" },
+  { icon: Baby, label: "Susu & Nutrisi", colorClass: "bg-orange-50 border-orange-100", textClass: "text-orange-700", slug: "susu-nutrisi" },
+  { icon: Leaf, label: "Herbal & Jamu", colorClass: "bg-emerald-50 border-emerald-100", textClass: "text-emerald-700", slug: "herbal" },
+  { icon: Syringe, label: "Vaksin & Injeksi", colorClass: "bg-secondary/50 border-secondary-dark/30", textClass: "text-primary-dark", slug: "vaksinasi" },
+  { icon: HeartHandshake, label: "Ibu & Anak", colorClass: "bg-primary-xl/40 border-primary-light", textClass: "text-primary-dark", slug: "ibu-anak" },
+  { icon: Shield, label: "Kontrasepsi", colorClass: "bg-slate-50 border-slate-100", textClass: "text-slate-700", slug: "kontrasepsi" },
 ];
 
-const featuredProducts: Product[] = [
-  { id: "p1", name: "Paracetamol 500mg", slug: "paracetamol-500mg", brand: "Sanbe", category: "obat-bebas", price: 12000, originalPrice: 15000, stock: 99, description: "Obat penurun demam dan pereda nyeri.", imageUrl: "💊", requiresPrescription: false, badge: "Promo", deliveryOptions: ["24 Menit", "Reguler"] },
-  { id: "p2", name: "Vitamin C 1000mg", slug: "vitamin-c-1000mg", brand: "Redoxon", category: "vitamin-suplemen", price: 45000, originalPrice: null, stock: 50, description: "Suplemen menjaga daya tahan tubuh.", imageUrl: "🍋", requiresPrescription: false, badge: "Terlaris", deliveryOptions: ["24 Menit", "1 Jam", "Reguler"] },
-  { id: "p3", name: "Amoxicillin 500mg Antibiotik", slug: "amoxicillin-500mg", brand: "Indofarma", category: "obat-bebas", price: 18000, originalPrice: null, stock: 20, description: "Antibiotik spektrum luas (butuh resep).", imageUrl: "💊", requiresPrescription: true, badge: "Butuh Resep", deliveryOptions: ["1 Jam", "Reguler"] },
-  { id: "p4", name: "Thermometer Digital Flex", slug: "thermometer-digital", brand: "Omron", category: "alat-kesehatan", price: 89000, originalPrice: 110000, stock: 15, description: "Pengukur suhu badan cepat dan akurat.", imageUrl: "🌡️", requiresPrescription: false, badge: "Diskon", deliveryOptions: ["24 Menit", "Reguler"] },
-  { id: "p5", name: "Minyak Kayu Putih 120ml", slug: "minyak-kayu-putih-120ml", brand: "Cap Lang", category: "herbal", price: 42000, originalPrice: null, stock: 35, description: "Membantu meredakan perut kembung dan masuk angin.", imageUrl: "🌿", requiresPrescription: false, badge: "Terlaris", deliveryOptions: ["24 Menit", "Reguler"] },
-  { id: "p6", name: "Antangin JRG Herbal Cair", slug: "antangin-jrg-herbal", brand: "Deltomed", category: "herbal", price: 21000, originalPrice: 24000, stock: 80, description: "Meredakan masuk angin, meriang, dan lelah.", imageUrl: "🍃", requiresPrescription: false, badge: "Diskon", deliveryOptions: ["24 Menit", "Reguler"] },
-];
 
-const services: Service[] = [
-  { icon: "🩺", title: "Konsultasi Dokter", desc: "Konsultasi live chat/video dengan dokter umum & spesialis aktif secara online dan respons cepat", actionId: "consult" },
-  { icon: "📋", title: "Tebus Resep Dokter", desc: "Unggah foto resep dokter Anda, apoteker kami langsung siapkan obatnya dalam 10 menit", actionId: "prescription" },
-  { icon: "💉", title: "Vaksinasi & Imunisasi", desc: "Jadwalkan vaksin influenza, hepatitis, atau anak dengan praktis tanpa antre", actionId: "vaccine" },
-  { icon: "🏠", title: "Home Care & Visit", desc: "Layanan perawat medis profesional ke rumah untuk perawatan luka atau infus", actionId: "homecare" },
-];
 
-const whyUs: WhyUs[] = [
-  { icon: "⚡", title: "24 Menit Sampai", desc: "Layanan kirim kurir instan prioritas, pesanan langsung diantar ke rumah kurang dari 24 menit" },
-  { icon: "✅", title: "100% Produk Asli", desc: "Seluruh persediaan obat terjamin aman, tersegel rapat, dan bersertifikasi resmi BPOM & Kemenkes" },
-  { icon: "❤️", title: "Layanan Peduli & Ramah", desc: "Apotek Kurnia melayani Anda dengan sepenuh hati setiap hari untuk menjaga kesehatan Anda" },
-  { icon: "💳", title: "Metode Bayar Lengkap", desc: "Mendukung QRIS, GoPay, OVO, ShopeePay, DANA, Transfer Bank, hingga Kartu Kredit" },
+const whyUs: WhyUsItem[] = [
+  { icon: Zap, title: "24 Menit Sampai", desc: "Layanan kirim kurir instan prioritas, pesanan langsung diantar ke rumah kurang dari 24 menit" },
+  { icon: ShieldCheck, title: "100% Produk Asli", desc: "Seluruh persediaan obat terjamin aman, tersegel rapat, dan bersertifikasi resmi BPOM & Kemenkes" },
+  { icon: Heart, title: "Layanan Peduli & Ramah", desc: "Apotek Kurnia melayani Anda dengan sepenuh hati setiap hari untuk menjaga kesehatan Anda" },
+  { icon: CreditCard, title: "Metode Bayar Lengkap", desc: "Mendukung QRIS, GoPay, OVO, ShopeePay, DANA, Transfer Bank, hingga Kartu Kredit" },
 ];
 
 export default function LandingPage() {
   const addItem = useCartStore((state) => state.addItem);
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
   const [searchVal, setSearchVal] = useState("");
-  const [prescriptionModal, setPrescriptionModal] = useState(false);
-  const [consultationModal, setConsultationModal] = useState(false);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+
+  useEffect(() => {
+    setLoadingProducts(true);
+    fetch("/api/products/best-sellers?limit=6")
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && Array.isArray(json.data)) {
+          const mapped: Product[] = json.data.map((p: any) => ({
+            id: String(p.id),
+            name: p.name,
+            slug: p.slug,
+            brand: p.brand,
+            category: p.category ? p.category.slug : "",
+            price: p.price,
+            originalPrice: p.originalPrice ?? null,
+            stock: p.stock,
+            description: p.description,
+            imageUrl: p.imageUrl,
+            requiresPrescription: p.requiresPrescription,
+            badge: p.badge || (p.totalSold > 100 ? "Terlaris" : null),
+            deliveryOptions: typeof p.deliveryOptions === "string" ? JSON.parse(p.deliveryOptions) : ["24 Menit", "Reguler"],
+            totalSold: p.totalSold,
+          }));
+          setProducts(mapped);
+        }
+      })
+      .catch((err) => console.log("Failed to fetch best sellers:", err))
+      .finally(() => setLoadingProducts(false));
+  }, []);
 
   // SweetAlert2 Toast helper
   const triggerToast = (message: string) => {
@@ -91,7 +122,7 @@ export default function LandingPage() {
         showCancelButton: true,
         confirmButtonText: "Masuk Sekarang",
         cancelButtonText: "Batal",
-        confirmButtonColor: "#E91E63",
+        confirmButtonColor: "#2A8F85",
         cancelButtonColor: "#6B7280",
       }).then((result) => {
         if (result.isConfirmed) {
@@ -112,110 +143,95 @@ export default function LandingPage() {
         text: "Silakan masukkan nama obat atau gejala terlebih dahulu untuk melakukan pencarian.",
         icon: "warning",
         confirmButtonText: "Mengerti",
-        confirmButtonColor: "#E91E63",
+        confirmButtonColor: "#2A8F85",
       });
     }
-  };
-
-  const handleServiceClick = (actionId: string) => {
-    if (actionId === "prescription") {
-      setPrescriptionModal(true);
-    } else if (actionId === "consult") {
-      setConsultationModal(true);
-    } else {
-      Swal.fire({
-        title: "Layanan Segera Hadir",
-        text: `Fitur ${actionId === "vaccine" ? "Pendaftaran Vaksinasi" : "Home Care & Visit"} sedang dalam pengembangan.`,
-        icon: "info",
-        confirmButtonText: "Baiklah",
-        confirmButtonColor: "#E91E63",
-      });
-    }
-  };
-
-  const handlePrescriptionSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setPrescriptionModal(false);
-    Swal.fire({
-      title: "Resep Berhasil Diunggah!",
-      text: "Apoteker Apotek Kurnia sedang meninjau resep Anda. Kami akan menghubungi Anda di WhatsApp dalam waktu maksimal 10 menit.",
-      icon: "success",
-      confirmButtonText: "Selesai",
-      confirmButtonColor: "#E91E63",
-    });
   };
 
   return (
-    <div className="bg-[#fcfcfa] text-slate-800 min-h-screen selection:bg-pink-100 selection:text-pink-850">
+    <div suppressHydrationWarning className="bg-[#F3FFFD] text-slate-800 min-h-screen selection:bg-primary-light selection:text-primary-dark">
       
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#FFFBE5] via-white to-white py-16 lg:py-24 px-6 border-b border-pink-50">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#F3FFFD] via-white to-white py-16 lg:py-24 px-6 border-b border-primary-light/60">
         {/* Background shapes */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#FFE000]/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#E91E63]/5 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none"></div>
         
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
           {/* Hero Content */}
           <div className="lg:col-span-7 flex flex-col items-start space-y-6">
-            <div className="inline-flex items-center gap-2 bg-pink-50 border border-pink-200 text-[#E91E63] text-xs font-bold px-4 py-2 rounded-full shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-[#E91E63] inline-block animate-ping"></span>
-              🏪 Apotek Online Cepat & Lengkap
-            </div>
+            <ScrollReveal variant="fade-down" delay={0}>
+              <div className="inline-flex items-center gap-2 bg-primary-light/50 border border-primary-mid/40 text-primary text-xs font-bold px-4 py-2 rounded-full shadow-sm">
+                <span className="w-2 h-2 rounded-full bg-primary inline-block animate-ping"></span>
+                <Store className="w-3.5 h-3.5" />
+                <span>Apotek Online Cepat & Lengkap</span>
+              </div>
+            </ScrollReveal>
             
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 leading-tight tracking-tight">
-              Apotek Online Cepat,<br />
-              <span className="text-[#E91E63] relative">
-                Antar 24 Menit
-                <span className="absolute bottom-1.5 left-0 w-full h-3 bg-pink-100/70 -z-10 rounded-full"></span>
-              </span> Sampai Rumah
-            </h1>
+            <ScrollReveal variant="fade-up" delay={80}>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 leading-tight tracking-tight">
+                Apotek Online Cepat,<br />
+                <span className="text-primary relative">
+                  Antar 24 Menit
+                  <span className="absolute bottom-1.5 left-0 w-full h-3 bg-primary-light/70 -z-10 rounded-full"></span>
+                </span> Sampai Rumah
+              </h1>
+            </ScrollReveal>
             
-            <p className="text-slate-650 text-base sm:text-lg leading-relaxed max-w-xl font-medium">
-              Apotek Kurnia menyediakan obat 100% asli, tebus resep dokter kilat, dan layanan konsultasi gratis. Kami menjamin pesanan Anda sampai dalam 24 menit higienis dan tersegel.
-            </p>
+            <ScrollReveal variant="fade-up" delay={140}>
+              <p className="text-slate-650 text-base sm:text-lg leading-relaxed max-w-xl font-medium">
+                Apotek Kurnia menyediakan obat 100% asli terlengkap dan terpercaya. Kami menjamin pesanan Anda sampai dalam 24 menit higienis dan tersegel.
+              </p>
+            </ScrollReveal>
 
             {/* Search Bar */}
-            <div className="w-full max-w-xl bg-white border-2 border-slate-200 rounded-2xl p-2 flex items-center gap-3 shadow-lg shadow-pink-900/5 focus-within:border-[#E91E63] focus-within:ring-2 focus-within:ring-pink-100 transition-all duration-300">
-              <span className="text-xl pl-2 text-slate-400">🔍</span>
-              <input 
-                type="text" 
-                className="flex-1 bg-transparent text-slate-800 placeholder-slate-400 font-bold text-sm outline-none"
-                placeholder="Ketik gejala penyakit atau nama obat..."
-                value={searchVal}
-                onChange={e => setSearchVal(e.target.value)}
-              />
-              <Link
-                href={searchVal ? `/cari?q=${encodeURIComponent(searchVal)}` : "#"}
-                onClick={handleSearchClick}
-                className="bg-[#E91E63] hover:bg-[#C2185B] text-white font-bold text-sm px-6 py-3.5 rounded-xl transition-all duration-300 shadow-md shadow-pink-500/20 hover:shadow-lg"
-              >
-                Cari Obat
-              </Link>
-            </div>
-
-            <div className="flex flex-wrap gap-2 items-center text-xs font-bold text-slate-500">
-              <span>Pencarian populer:</span>
-              {["Paracetamol", "Vitamin C", "Amoxicillin"].map(item => (
-                <button 
-                  key={item} 
-                  onClick={() => setSearchVal(item)}
-                  className="bg-white hover:bg-pink-50 hover:text-[#E91E63] hover:border-pink-250 px-3.5 py-2 rounded-lg transition-colors border border-slate-200 shadow-sm"
+            <ScrollReveal variant="fade-up" delay={200} className="w-full max-w-xl">
+              <div className="bg-white border-2 border-slate-200 rounded-2xl p-2 flex items-center gap-3 shadow-lg shadow-primary-dark/5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary-light transition-all duration-300">
+                <Search className="w-5 h-5 ml-2 text-slate-400" />
+                <input 
+                  type="text" 
+                  suppressHydrationWarning
+                  className="flex-1 bg-transparent text-slate-800 placeholder-slate-400 font-bold text-sm outline-none"
+                  placeholder="Ketik gejala penyakit atau nama obat..."
+                  value={searchVal}
+                  onChange={e => setSearchVal(e.target.value)}
+                />
+                <Link
+                  href={searchVal ? `/cari?q=${encodeURIComponent(searchVal)}` : "#"}
+                  onClick={handleSearchClick}
+                  className="bg-primary hover:bg-primary-dark text-white font-bold text-sm px-6 py-3.5 rounded-xl transition-all duration-300 shadow-md shadow-primary/20 hover:shadow-lg flex items-center gap-1.5"
                 >
-                  {item}
-                </button>
-              ))}
-            </div>
+                  <span>Cari Obat</span>
+                </Link>
+              </div>
+
+              <div className="flex flex-wrap gap-2 items-center text-xs font-bold text-slate-500 mt-4">
+                <span>Pencarian populer:</span>
+                {["Paracetamol", "Vitamin C", "Amoxicillin"].map(item => (
+                  <button 
+                    key={item} 
+                    suppressHydrationWarning
+                    onClick={() => setSearchVal(item)}
+                    className="bg-white hover:bg-primary-light/40 hover:text-primary hover:border-primary-mid/60 px-3.5 py-1.5 rounded-lg transition-colors border border-slate-200 shadow-sm"
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </ScrollReveal>
           </div>
 
           {/* Hero Logo Circular Box */}
           <div className="lg:col-span-5 flex justify-center relative">
-            <div className="relative w-80 h-80 rounded-full bg-[#FFE000] border-8 border-[#E91E63] flex flex-col items-center justify-center shadow-2xl transition-transform duration-500 hover:rotate-2 overflow-hidden bg-white p-2">
-              <img 
-                src="/logo.svg" 
-                alt="Apotek Kurnia" 
-                className="w-full h-full object-contain"
-              />
-            </div>
+            <ScrollReveal variant="scale-up" delay={220}>
+              <div className="relative w-80 h-80 rounded-full bg-accent border-8 border-primary flex flex-col items-center justify-center shadow-2xl transition-transform duration-500 hover:rotate-1 overflow-hidden bg-white p-2">
+                <img 
+                  src="/logo.svg" 
+                  alt="Apotek Kurnia" 
+                  className="w-full h-full object-contain"
+                />
+              </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
@@ -223,313 +239,205 @@ export default function LandingPage() {
       {/* WHY US STRIP */}
       <section className="bg-slate-900 text-white shadow-xl">
         <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-slate-800">
-          {whyUs.map((item, idx) => (
-            <div key={idx} className="p-6 text-center lg:text-left flex flex-col items-center lg:items-start gap-2 group hover:bg-slate-850 transition-colors duration-300">
-              <span className="text-3xl mb-1 group-hover:scale-110 transition-transform duration-300">{item.icon}</span>
-              <h3 className="font-bold text-sm text-[#FFE000] tracking-wide uppercase">{item.title}</h3>
-              <p className="text-xs text-slate-400 leading-relaxed font-semibold">{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* SERVICES SECTION */}
-      <section className="py-16 lg:py-24 px-6 max-w-7xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-[#E91E63] font-bold text-xs tracking-wider uppercase bg-pink-50 border border-pink-200 px-4 py-1.5 rounded-full inline-block mb-3 shadow-sm">
-            Layanan Utama
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-slate-900 mb-4">
-            Solusi Kesehatan Digital Lengkap
-          </h2>
-          <p className="text-slate-500 font-bold text-sm leading-relaxed">
-            Nikmati kemudahan tebus resep online, chat dengan dokter siaga, hingga panggilan medis terpercaya ke rumah Anda.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {services.map((item, idx) => (
-            <div 
-              key={idx} 
-              onClick={() => handleServiceClick(item.actionId)}
-              className="bg-white border border-slate-100 rounded-3xl p-6 cursor-pointer shadow-sm hover:shadow-xl hover:border-pink-200 transition-all duration-300 hover:-translate-y-1 flex flex-col h-full group"
-            >
-              <div className="w-14 h-14 rounded-2xl bg-pink-50 border border-pink-100 text-[#E91E63] flex items-center justify-center text-3xl mb-6 group-hover:bg-[#E91E63] group-hover:text-white transition-all duration-350 shadow-inner">
-                {item.icon}
-              </div>
-              <h3 className="font-bold text-slate-800 text-lg mb-2 group-hover:text-[#E91E63] transition-colors">{item.title}</h3>
-              <p className="text-slate-500 text-xs leading-relaxed flex-1 font-semibold">{item.desc}</p>
-              <div className="mt-6 flex items-center gap-1.5 text-xs font-bold text-[#E91E63] group-hover:underline">
-                Mulai Layanan <span className="group-hover:translate-x-1 transition-transform">→</span>
-              </div>
-            </div>
-          ))}
+          {whyUs.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <ScrollReveal key={idx} variant="fade-up" delay={idx * 70}>
+                <div className="p-6 text-center lg:text-left flex flex-col items-center lg:items-start gap-2 group hover:bg-slate-850 transition-colors duration-300">
+                  <div className="w-10 h-10 rounded-xl bg-slate-800/80 group-hover:bg-primary/20 flex items-center justify-center mb-1 group-hover:scale-110 transition-transform duration-300">
+                    <Icon className="w-5 h-5 text-accent" />
+                  </div>
+                  <h3 className="font-bold text-sm text-accent tracking-wide uppercase">{item.title}</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed font-semibold">{item.desc}</p>
+                </div>
+              </ScrollReveal>
+            );
+          })}
         </div>
       </section>
 
       {/* CATEGORIES SECTION */}
-      <section className="py-16 bg-gradient-to-br from-white to-[#FFFBE5]/40 border-y border-pink-50 px-6">
+      <section className="py-16 bg-gradient-to-br from-white to-[#F3FFFD]/40 border-y border-primary-light/60 px-6">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row justify-between items-center sm:items-end mb-10 gap-4">
-            <div className="text-center sm:text-left">
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-800">Kategori Obat Populer</h2>
-              <p className="text-slate-500 font-bold text-xs mt-1">Pencarian obat berdasarkan klasifikasi medis lengkap</p>
+          <ScrollReveal variant="fade-up">
+            <div className="flex flex-col sm:flex-row justify-between items-center sm:items-end mb-10 gap-4">
+              <div className="text-center sm:text-left">
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-800">Kategori Obat Populer</h2>
+                <p className="text-slate-500 font-bold text-xs mt-1">Pencarian obat berdasarkan klasifikasi medis lengkap</p>
+              </div>
+              <Link href="/produk" className="text-sm font-bold text-primary hover:text-primary-dark transition-colors flex items-center gap-1.5 group">
+                <span>Lihat Semua Kategori</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
             </div>
-            <Link href="/produk" className="text-sm font-bold text-[#E91E63] hover:text-[#C2185B] transition-colors flex items-center gap-1">
-              Lihat Semua Kategori <span className="text-base">→</span>
-            </Link>
-          </div>
+          </ScrollReveal>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
-            {categories.map((cat, idx) => (
-              <Link 
-                href={`/produk?kategori=${cat.slug}`}
-                key={idx} 
-                className={`border rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-3 cursor-pointer shadow-sm hover:shadow-md hover:scale-105 transition-all duration-300 bg-white ${cat.colorClass}`}
-              >
-                <span className="text-4xl filter drop-shadow-sm">{cat.icon}</span>
-                <span className={`font-bold text-xs leading-tight ${cat.textClass}`}>{cat.label}</span>
-              </Link>
-            ))}
+            {categories.map((cat, idx) => {
+              const Icon = cat.icon;
+              return (
+                <ScrollReveal key={idx} variant="scale-up" delay={idx * 40}>
+                  <Link 
+                    href={`/produk?kategori=${cat.slug}`}
+                    className={`border rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2.5 cursor-pointer shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 bg-white ${cat.colorClass} group`}
+                  >
+                    <div className="w-12 h-12 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+                      <Icon className="w-7 h-7" />
+                    </div>
+                    <span className={`font-bold text-xs leading-tight ${cat.textClass}`}>{cat.label}</span>
+                  </Link>
+                </ScrollReveal>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* FEATURED PRODUCTS */}
       <section className="py-16 lg:py-24 px-6 max-w-7xl mx-auto">
-        <div className="flex flex-col sm:flex-row justify-between items-center sm:items-end mb-12 gap-4">
-          <div className="text-center sm:text-left">
-            <span className="text-[#E91E63] font-bold text-xs tracking-wider uppercase bg-pink-50 border border-pink-200 px-4 py-1.5 rounded-full inline-block mb-3 shadow-sm">
-              Rekomendasi Terbaik
-            </span>
-            <h2 className="text-3xl font-black text-slate-800">Produk Obat Terlaris Minggu Ini 🔥</h2>
-          </div>
-          <Link href="/produk" className="text-sm font-bold text-[#E91E63] hover:text-[#C2185B] transition-colors flex items-center gap-1">
-            Lihat Semua Produk <span className="text-base">→</span>
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {featuredProducts.map((p, idx) => (
-            <div 
-              key={idx} 
-              className="bg-white border border-slate-100 rounded-3xl p-5 shadow-sm hover:shadow-xl hover:border-pink-100 transition-all duration-300 group flex flex-col justify-between"
-            >
-              <div>
-                <div className="bg-slate-50 border border-slate-100 rounded-2xl h-44 flex items-center justify-center text-7xl mb-5 relative overflow-hidden group-hover:scale-98 transition-transform">
-                  <span className="filter drop-shadow-md">{p.imageUrl}</span>
-                  {p.requiresPrescription && (
-                    <span className="absolute top-4 left-4 font-bold text-[9px] tracking-wider uppercase px-2.5 py-1 rounded-full shadow bg-red-600 text-white border border-red-500">
-                      Butuh Resep
-                    </span>
-                  )}
-                  {p.badge && !p.requiresPrescription && (
-                    <span className="absolute top-4 left-4 font-bold text-[9px] tracking-wider uppercase px-2.5 py-1 rounded-full shadow bg-amber-500 text-white">
-                      {p.badge}
-                    </span>
-                  )}
-                  
-                  {/* Quick Delivery Tag */}
-                  {p.deliveryOptions?.includes("24 Menit") && (
-                    <span className="absolute bottom-3 right-3 bg-pink-50 text-pink-700 font-extrabold text-[8px] px-2 py-0.5 rounded-md flex items-center gap-0.5 shadow-sm border border-pink-200">
-                      ⚡ 24 Menit
-                    </span>
-                  )}
-                </div>
-                <span className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">{p.brand}</span>
-                <h3 className="font-bold text-slate-800 text-base mt-0.5 mb-4 group-hover:text-[#E91E63] transition-colors">{p.name}</h3>
-              </div>
-
-              <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-                <div className="flex flex-col">
-                  <span className="font-black text-lg text-slate-850">Rp {p.price.toLocaleString("id-ID")}</span>
-                  {p.originalPrice && (
-                    <span className="text-xs text-slate-400 line-through font-bold">
-                      Rp {p.originalPrice.toLocaleString("id-ID")}
-                    </span>
-                  )}
-                </div>
-                <button 
-                  onClick={() => handleAddToCart(p)}
-                  className="bg-[#E91E63] hover:bg-[#C2185B] text-white font-bold text-xs px-4.5 py-3 rounded-xl transition-all duration-200 hover:shadow-md shadow-sm"
-                >
-                  + Keranjang
-                </button>
-              </div>
+        <ScrollReveal variant="fade-up">
+          <div className="flex flex-col sm:flex-row justify-between items-center sm:items-end mb-12 gap-4">
+            <div className="text-center sm:text-left">
+              <span className="text-primary font-bold text-xs tracking-wider uppercase bg-primary-light/40 border border-primary-mid/40 px-4 py-1.5 rounded-full inline-block mb-3 shadow-sm">
+                Rekomendasi Terbaik
+              </span>
+              <h2 className="text-3xl font-black text-slate-800 flex items-center gap-2">
+                <span>Produk Obat Terlaris Minggu Ini</span>
+                <Flame className="w-6 h-6 text-amber-500 fill-amber-500" />
+              </h2>
             </div>
-          ))}
-        </div>
+            <Link href="/produk" className="text-sm font-bold text-primary hover:text-primary-dark transition-colors flex items-center gap-1.5 group">
+              <span>Lihat Semua Produk</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+        </ScrollReveal>
+
+        {loadingProducts ? (
+          <div className="flex flex-col items-center justify-center py-16 gap-4">
+            <Loader2 className="w-10 h-10 text-primary animate-spin" />
+            <p className="text-slate-500 font-bold text-sm">Memuat produk terlaris...</p>
+          </div>
+        ) : products.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {products.map((p, idx) => (
+              <ScrollReveal key={idx} variant="fade-up" delay={idx * 80}>
+                <div 
+                  className="bg-white border border-slate-150 rounded-3xl p-5 shadow-sm hover:shadow-xl hover:border-primary-mid/40 hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between h-full"
+                >
+                  <div>
+                    <div className="bg-slate-50 border border-slate-100 rounded-2xl h-44 mb-5 relative overflow-hidden group-hover:scale-[0.98] transition-transform duration-300 flex items-center justify-center">
+                      {p.imageUrl && (p.imageUrl.startsWith("http") || p.imageUrl.startsWith("/")) ? (
+                        <img
+                          src={p.imageUrl}
+                          alt={p.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <img
+                          src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&auto=format&fit=crop&q=80"
+                          alt={p.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          loading="lazy"
+                        />
+                      )}
+                      {p.requiresPrescription && (
+                        <span className="absolute top-4 left-4 font-bold text-[9px] tracking-wider uppercase px-2.5 py-1 rounded-full shadow bg-danger text-white border border-danger-dark">
+                          Butuh Resep
+                        </span>
+                      )}
+                      {p.badge && !p.requiresPrescription && (
+                        <span className="absolute top-4 left-4 font-bold text-[9px] tracking-wider uppercase px-2.5 py-1 rounded-full shadow bg-accent-dark text-slate-900">
+                          {p.badge}
+                        </span>
+                      )}
+                      
+                      {/* Quick Delivery Tag */}
+                      {p.deliveryOptions?.includes("24 Menit") && (
+                        <span className="absolute bottom-3 right-3 bg-primary-light/60 text-primary-dark font-extrabold text-[9px] px-2.5 py-1 rounded-md flex items-center gap-1 shadow-sm border border-primary-mid/40 backdrop-blur-xs">
+                          <Zap className="w-2.5 h-2.5 fill-primary text-primary" />
+                          <span>24 Menit</span>
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between mb-0.5">
+                      <span className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">{p.brand}</span>
+                      {typeof p.totalSold === "number" && p.totalSold > 0 && (
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                          <TrendingUp className="w-3 h-3" />
+                          <span>{p.totalSold} terjual</span>
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="font-bold text-slate-800 text-base mt-0.5 mb-4 group-hover:text-primary transition-colors min-h-[3rem]">{p.name}</h3>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+                    <div className="flex flex-col">
+                      <span className="font-black text-lg text-slate-850">Rp {p.price.toLocaleString("id-ID")}</span>
+                      {p.originalPrice && (
+                        <span className="text-xs text-slate-400 line-through font-bold">
+                          Rp {p.originalPrice.toLocaleString("id-ID")}
+                        </span>
+                      )}
+                    </div>
+                    <button 
+                      suppressHydrationWarning
+                      onClick={() => handleAddToCart(p)}
+                      className="bg-primary hover:bg-primary-dark text-white font-bold text-xs px-4.5 py-3 rounded-xl transition-all duration-200 hover:shadow-md shadow-sm flex items-center gap-1.5 active:scale-95"
+                    >
+                      <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                      <span>Keranjang</span>
+                    </button>
+                  </div>
+                </div>
+              </ScrollReveal>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center py-16 gap-4 bg-white rounded-3xl border border-slate-100 shadow-sm">
+            <div className="w-16 h-16 rounded-full bg-primary-light/30 flex items-center justify-center">
+              <PackageSearch className="w-8 h-8 text-primary" />
+            </div>
+            <div className="text-center space-y-1">
+              <h3 className="font-extrabold text-slate-800 text-lg">Belum Ada Produk</h3>
+              <p className="text-slate-500 text-sm font-medium max-w-xs">Admin sedang menambahkan produk terbaru. Segera hadir!</p>
+            </div>
+            <Link href="/produk" className="bg-primary hover:bg-primary-dark text-white font-bold text-sm px-6 py-3 rounded-xl transition-all shadow">
+              Lihat Katalog Lengkap
+            </Link>
+          </div>
+        )}
       </section>
 
       {/* CALL TO ACTION BANNER */}
       <section className="py-16 px-6 max-w-7xl mx-auto">
-        <div className="bg-gradient-to-br from-[#E91E63] to-[#C2185B] rounded-3xl p-8 sm:p-12 lg:p-16 text-white flex flex-col lg:flex-row justify-between items-center gap-12 shadow-2xl relative overflow-hidden">
-          <div className="absolute -top-12 -right-12 w-48 h-48 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
-          
-          <div className="relative z-10 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
-            <h2 className="text-3xl sm:text-4xl font-black leading-tight max-w-md tracking-tight">
-              Punya Resep Dokter yang Ingin Ditebus?
-            </h2>
-            <p className="text-pink-50 font-bold text-sm max-w-md leading-relaxed">
-              Unggah foto resep Anda sekarang. Apoteker kami akan segera memproses, menghitung biaya, dan mengirimkan obat ke rumah Anda dalam 24 menit.
-            </p>
-          </div>
+        <ScrollReveal variant="scale-up">
+          <div className="bg-gradient-to-br from-primary to-primary-dark rounded-3xl p-8 sm:p-12 lg:p-16 text-white flex flex-col lg:flex-row justify-between items-center gap-12 shadow-2xl relative overflow-hidden">
+            <div className="absolute -top-12 -right-12 w-48 h-48 bg-white/10 rounded-full blur-xl pointer-events-none"></div>
+            
+            <div className="relative z-10 flex flex-col items-center lg:items-start text-center lg:text-left space-y-4">
+              <h2 className="text-3xl sm:text-4xl font-black leading-tight max-w-md tracking-tight">
+                Butuh Obat & Vitamin Berkualitas?
+              </h2>
+              <p className="text-white/90 font-bold text-sm max-w-md leading-relaxed">
+                Temukan seluruh kebutuhan obat, vitamin, dan suplemen keluarga berizin resmi BPOM dengan pengiriman kilat 24 menit langsung sampai.
+              </p>
+            </div>
 
-          <div className="relative z-10 flex flex-wrap gap-4 justify-center flex-shrink-0">
-            <button 
-              onClick={() => handleServiceClick("prescription")}
-              className="bg-[#FFE000] text-slate-900 font-bold text-sm px-8 py-4 rounded-2xl hover:bg-yellow-400 hover:scale-105 active:scale-95 transition-all shadow-xl"
-            >
-              📋 Unggah Resep Dokter
-            </button>
-            <button 
-              onClick={() => handleServiceClick("consult")}
-              className="bg-[#1E000A] text-white font-bold text-sm px-8 py-4 rounded-2xl hover:bg-black hover:scale-105 active:scale-95 transition-all shadow-xl border border-pink-900"
-            >
-              💬 Konsultasi Dokter WhatsApp
-            </button>
+            <div className="relative z-10 flex flex-wrap gap-4 justify-center flex-shrink-0">
+              <Link 
+                href="/produk"
+                className="bg-accent text-brand-dark font-bold text-sm px-8 py-4 rounded-2xl hover:bg-accent-dark hover:scale-105 active:scale-95 transition-all shadow-xl inline-flex items-center gap-2 group"
+              >
+                <span>Jelajahi Katalog Obat</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
-
-      {/* TEBUS RESEP MODAL */}
-      {prescriptionModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-slate-950/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white border border-slate-100 rounded-3xl w-full max-w-md p-6 relative shadow-2xl animate-scale-up">
-            <button 
-              onClick={() => setPrescriptionModal(false)}
-              className="absolute top-4 right-4 w-9 h-9 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-full flex items-center justify-center font-bold transition-colors"
-            >
-              ✕
-            </button>
-            <div className="flex items-center gap-3 mb-6">
-              <span className="text-3xl">📋</span>
-              <div className="flex flex-col">
-                <h3 className="font-black text-lg text-slate-900">Tebus Resep Dokter</h3>
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Verifikasi resep kilat 10 menit</span>
-              </div>
-            </div>
-
-            <form onSubmit={handlePrescriptionSubmit} className="space-y-4">
-              <p className="text-slate-600 text-xs leading-relaxed font-semibold">
-                Silakan upload foto resep dokter Anda. Tim Apoteker Apotek Kurnia akan segera memeriksa resep, menyiapkan obat, dan menghubungi Anda via WhatsApp.
-              </p>
-              
-              <div 
-                onClick={() => {
-                  setPrescriptionModal(false);
-                  Swal.fire({
-                    title: "Resep Berhasil Diunggah!",
-                    text: "Resep Anda sukses diunggah ke server Apotek Kurnia. Apoteker kami akan segera menghubungi Anda di WhatsApp.",
-                    icon: "success",
-                    confirmButtonColor: "#E91E63"
-                  });
-                }}
-                className="border-2 border-dashed border-slate-300 hover:border-[#E91E63] rounded-2xl p-8 text-center cursor-pointer transition-colors bg-slate-50 flex flex-col items-center justify-center gap-2 group"
-              >
-                <span className="text-4xl group-hover:scale-110 transition-transform">📷</span>
-                <span className="font-bold text-xs text-slate-800">Klik untuk memilih atau seret foto resep</span>
-                <span className="text-[10px] text-slate-400 font-bold">Mendukung JPG, PNG, PDF (Maks. 5MB)</span>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-bold text-slate-500 uppercase">Nomor HP / WhatsApp Aktif</label>
-                <input 
-                  type="tel" 
-                  required
-                  placeholder="Contoh: 0821-xxxx-xxxx" 
-                  className="border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold outline-none focus:border-[#E91E63] transition-colors"
-                />
-              </div>
-
-              <button 
-                type="submit"
-                className="w-full bg-[#E91E63] hover:bg-[#C2185B] text-white font-bold text-sm py-4 rounded-xl shadow-lg shadow-pink-500/20 transition-all"
-              >
-                Kirim Foto Resep
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* KONSULTASI DOKTER MODAL */}
-      {consultationModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-slate-950/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white border border-slate-100 rounded-3xl w-full max-w-md p-6 relative shadow-2xl animate-scale-up">
-            <button 
-              onClick={() => setConsultationModal(false)}
-              className="absolute top-4 right-4 w-9 h-9 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-full flex items-center justify-center font-bold transition-colors"
-            >
-              ✕
-            </button>
-            <div className="flex items-center gap-3 mb-6">
-              <span className="text-3xl">🩺</span>
-              <div className="flex flex-col">
-                <h3 className="font-black text-lg text-slate-900">Konsultasi Medis Online</h3>
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Tanya Dokter Siaga</span>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <p className="text-slate-655 text-xs leading-relaxed font-semibold">
-                Hubungi dokter umum atau spesialis berpengalaman secara online. Silakan pilih dokter aktif di bawah ini:
-              </p>
-
-              <div className="space-y-2.5">
-                {[
-                  { name: "dr. Budi Santoso", spec: "Dokter Umum", exp: "8 Tahun Pengalaman", icon: "👨‍⚕️", online: true },
-                  { name: "dr. Linda Wijaya, Sp.A", spec: "Spesialis Anak (Pediatri)", exp: "12 Tahun Pengalaman", icon: "👩‍⚕️", online: true },
-                  { name: "dr. Ahmad Hidayat, Sp.PD", spec: "Spesialis Penyakit Dalam", exp: "15 Tahun Pengalaman", icon: "👨‍⚕️", online: false },
-                ].map((doc, i) => (
-                  <div 
-                    key={i} 
-                    onClick={() => {
-                      if (doc.online) {
-                        setConsultationModal(false);
-                        Swal.fire({
-                          title: "Membuka Chat Room",
-                          text: `Menghubungkan Anda ke chat room dengan ${doc.name}... Mohon tunggu sebentar.`,
-                          icon: "info",
-                          timer: 2000,
-                          showConfirmButton: false,
-                          didClose: () => {
-                            window.open("https://wa.me/6282115686365?text=Halo%20saya%20ingin%20berkonsultasi%20medis", "_blank");
-                          }
-                        });
-                      } else {
-                        Swal.fire({
-                          title: "Dokter Sedang Offline",
-                          text: `${doc.name} sedang tidak bertugas. Silakan pilih dokter lain yang sedang aktif.`,
-                          icon: "warning",
-                          confirmButtonColor: "#E91E63",
-                        });
-                      }
-                    }}
-                    className={`border border-slate-100 rounded-2xl p-4 flex items-center justify-between cursor-pointer transition-all duration-200 hover:shadow-md ${
-                      doc.online ? "hover:border-pink-250 bg-slate-50/50" : "opacity-55 bg-slate-100/50 cursor-not-allowed"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="text-3xl">{doc.icon}</span>
-                      <div className="flex flex-col text-left">
-                        <span className="font-bold text-sm text-slate-900">{doc.name}</span>
-                        <span className="text-[11px] font-bold text-[#E91E63]">{doc.spec}</span>
-                        <span className="text-[10px] font-semibold text-slate-400">{doc.exp}</span>
-                      </div>
-                    </div>
-                    <span className={`text-[9px] font-bold uppercase px-2.5 py-1 rounded-full ${
-                      doc.online ? "bg-pink-100 text-[#E91E63]" : "bg-slate-200 text-slate-600"
-                    }`}>
-                      {doc.online ? "Online" : "Offline"}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
     </div>
   );

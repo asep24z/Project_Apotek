@@ -1,0 +1,171 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             Int        @id @default(autoincrement())
+  name           String     @db.VarChar(100)
+  email          String     @unique @db.VarChar(150)
+  phone          String?    @db.VarChar(30)
+  passwordHash   String     @map("password_hash") @db.VarChar(255)
+  avatarUrl      String?    @map("avatar_url") @db.VarChar(255)
+  addressStreet  String?    @map("address_street") @db.VarChar(255)
+  addressRtrw    String?    @map("address_rtrw") @db.VarChar(30)
+  addressVillage String?    @map("address_village") @db.VarChar(100)
+  addressDistrict String?   @map("address_district") @db.VarChar(100)
+  addressCity    String?    @map("address_city") @db.VarChar(100)
+  addressProvince String?   @map("address_province") @db.VarChar(100)
+  role           Role       @default(USER)
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+
+  cartItems      CartItem[]
+  orders         Order[]
+
+  @@map("users")
+}
+
+model Category {
+  id            Int       @id @default(autoincrement())
+  name          String    @db.VarChar(100)
+  slug          String    @unique @db.VarChar(100)
+  icon          String    @db.VarChar(50)
+  colorClass    String    @map("color_class") @db.VarChar(100)
+  textColorClass String   @map("text_color_class") @db.VarChar(100)
+  sortOrder     Int       @default(0) @map("sort_order")
+
+  products      Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id                   Int       @id @default(autoincrement())
+  name                 String    @db.VarChar(200)
+  slug                 String    @unique @db.VarChar(200)
+  brand                String    @db.VarChar(100)
+  categoryId           Int       @map("category_id")
+  price                Int
+  originalPrice        Int?      @map("original_price")
+  stock                Int       @default(0)
+  description          String    @db.Text
+  imageUrl             String    @map("image_url") @db.VarChar(500)
+  requiresPrescription Boolean   @default(false) @map("requires_prescription")
+  badge                String?   @db.VarChar(50)
+  deliveryOptions      String    @map("delivery_options") @db.VarChar(200) // JSON string: ["24 Menit", "Reguler"]
+  totalSold            Int       @default(0) @map("total_sold")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  category             Category  @relation(fields: [categoryId], references: [id])
+  cartItems            CartItem[]
+  orderItems           OrderItem[]
+
+  @@index([categoryId])
+  @@index([totalSold(sort: Desc)])
+  @@map("products")
+}
+
+model CartItem {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  productId Int      @map("product_id")
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@map("cart_items")
+}
+
+model Order {
+  id              Int         @id @default(autoincrement())
+  orderCode       String      @unique @map("order_code") @db.VarChar(50)
+  userId          Int         @map("user_id")
+  subtotal        Int
+  shippingFee     Int         @map("shipping_fee")
+  grandTotal      Int         @map("grand_total")
+  shippingMethod  ShippingMethod @map("shipping_method")
+  status          OrderStatus @default(PENDING)
+  shippingAddress String      @map("shipping_address") @db.Text
+  recipientName   String      @map("recipient_name") @db.VarChar(100)
+  recipientPhone  String      @map("recipient_phone") @db.VarChar(30)
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  user            User        @relation(fields: [userId], references: [id])
+  orderItems      OrderItem[]
+  payment         Payment?
+
+  @@index([userId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int     @map("order_id")
+  productId Int     @map("product_id")
+  quantity  Int
+  unitPrice Int     @map("unit_price")
+  subtotal  Int
+
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@map("order_items")
+}
+
+model Payment {
+  id              Int           @id @default(autoincrement())
+  orderId         Int           @unique @map("order_id")
+  midtransOrderId String?       @map("midtrans_order_id") @db.VarChar(100)
+  method          PaymentMethod
+  status          PaymentStatus @default(PENDING)
+  amount          Int
+  paidAt          DateTime?     @map("paid_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+
+  order           Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum ShippingMethod {
+  GOSEND
+  JNE
+}
+
+enum PaymentMethod {
+  QRIS
+  GOPAY
+  VA
+  WHATSAPP
+  TRANSFER
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum Role {
+  USER
+  ADMIN
+}

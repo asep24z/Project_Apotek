@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
 import { useAuthStore } from "@/store/authStore";
+import { ArrowLeft } from "lucide-react";
+import { ScrollReveal } from "@/components/motion/ScrollReveal";
 
 export const LoginPage = () => {
   const router = useRouter();
@@ -14,7 +16,7 @@ export const LoginPage = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
       Swal.fire({
@@ -22,27 +24,55 @@ export const LoginPage = () => {
         text: "Silakan masukkan email dan kata sandi Anda terlebih dahulu.",
         icon: "warning",
         confirmButtonText: "Baiklah",
-        confirmButtonColor: "#E91E63",
+        confirmButtonColor: "#2A8F85",
       });
       return;
     }
     
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setLoading(false);
-      login(email, "Pelanggan Setia");
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Gagal masuk. Silakan cek kembali email dan kata sandi.");
+      }
+
+      login(data.token, data.user);
       Swal.fire({
         title: "Masuk Berhasil!",
-        text: "Selamat datang kembali di Apotek Kurnia. Semoga sehat selalu!",
+        text: `Selamat datang kembali, ${data.user.name}! Semoga sehat selalu.`,
         icon: "success",
         timer: 1500,
         showConfirmButton: false,
         didClose: () => {
-          router.push("/");
-        }
+          const redirectUrl = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("redirect") : null;
+          if (redirectUrl) {
+            router.push(redirectUrl);
+          } else if (data.user?.role === "ADMIN") {
+            router.push("/admin/produk");
+          } else {
+            router.push("/");
+          }
+        },
       });
-    }, 1500);
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "Terjadi kesalahan";
+      Swal.fire({
+        title: "Gagal Masuk",
+        text: errorMessage,
+        icon: "error",
+        confirmButtonText: "Coba Lagi",
+        confirmButtonColor: "#2A8F85",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleForgotPassword = (e: React.MouseEvent) => {
@@ -54,7 +84,7 @@ export const LoginPage = () => {
       showCancelButton: true,
       confirmButtonText: "Hubungi CS",
       cancelButtonText: "Batal",
-      confirmButtonColor: "#E91E63",
+      confirmButtonColor: "#2A8F85",
       cancelButtonColor: "#6B7280",
     }).then((result) => {
       if (result.isConfirmed) {
@@ -63,33 +93,29 @@ export const LoginPage = () => {
     });
   };
 
-  const handleGoogleLogin = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      login("google@user.com", "User Google");
-      Swal.fire({
-        title: "Masuk Berhasil!",
-        text: "Anda berhasil masuk menggunakan Akun Google.",
-        icon: "success",
-        timer: 1500,
-        showConfirmButton: false,
-        didClose: () => {
-          router.push("/");
-        }
-      });
-    }, 1200);
-  };
-
   return (
-    <div className="bg-[#fcfcfa] text-slate-800 min-h-screen flex items-center justify-center p-6 relative select-none">
+    <div className="bg-[#F3FFFD] text-slate-800 min-h-screen flex items-center justify-center p-6 relative select-none">
       {/* Background shape */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-[#FFE000]/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#E91E63]/5 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none"></div>
 
       {/* Login Card */}
+      <ScrollReveal variant="scale-up" duration={500}>
       <div className="w-full max-w-md bg-white border border-slate-100 rounded-3xl p-8 shadow-xl relative z-10 space-y-6">
         
+        {/* Back to Home Button */}
+        <div>
+          <Link 
+            href="/" 
+            className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-primary transition-colors group"
+          >
+            <span className="w-7 h-7 rounded-full bg-slate-100 group-hover:bg-primary-light/50 flex items-center justify-center transition-colors">
+              <ArrowLeft className="w-3.5 h-3.5" />
+            </span>
+            <span>Kembali ke Beranda</span>
+          </Link>
+        </div>
+
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center space-y-3">
           <Link href="/" className="flex items-center gap-2.5 group">
@@ -102,7 +128,7 @@ export const LoginPage = () => {
             </div>
             <div className="flex flex-col leading-none text-left">
               <span className="font-sans font-black text-xl tracking-tight text-slate-850">
-                Apotek<span className="text-[#E91E63]"> Kurnia</span>
+                Apotek<span className="text-primary"> Kurnia</span>
               </span>
               <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
                 Ramah, Cepat, Terpercaya
@@ -124,21 +150,21 @@ export const LoginPage = () => {
               placeholder="nama@email.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="border border-slate-200 rounded-xl px-4 py-3 font-semibold text-slate-850 outline-none focus:border-[#E91E63] transition-colors"
+              className="border border-slate-200 rounded-xl px-4 py-3 font-semibold text-slate-850 outline-none focus:border-primary transition-colors"
             />
           </div>
 
           <div className="flex flex-col gap-1.5 text-xs font-bold text-slate-500">
             <div className="flex justify-between items-center">
               <label className="uppercase">Kata Sandi</label>
-              <Link href="#" onClick={handleForgotPassword} className="text-[#E91E63] hover:underline normal-case">Lupa Sandi?</Link>
+              <Link href="#" onClick={handleForgotPassword} className="text-primary hover:underline normal-case">Lupa Sandi?</Link>
             </div>
             <input
               type="password"
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="border border-slate-200 rounded-xl px-4 py-3 font-semibold text-slate-850 outline-none focus:border-[#E91E63] transition-colors"
+              className="border border-slate-200 rounded-xl px-4 py-3 font-semibold text-slate-850 outline-none focus:border-primary transition-colors"
             />
           </div>
 
@@ -149,7 +175,7 @@ export const LoginPage = () => {
               id="remember"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="w-4 h-4 text-[#E91E63] rounded border-slate-300 focus:ring-[#E91E63]"
+              className="w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary"
             />
             <label htmlFor="remember" className="cursor-pointer">Ingat saya di perangkat ini</label>
           </div>
@@ -157,7 +183,7 @@ export const LoginPage = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#E91E63] hover:bg-[#C2185B] text-white font-bold text-sm py-4 rounded-xl shadow-md transition-all flex justify-center items-center gap-2"
+            className="w-full bg-primary hover:bg-primary-dark text-white font-bold text-sm py-4 rounded-xl shadow-md transition-all flex justify-center items-center gap-2"
           >
             {loading ? (
               <div className="w-5 h-5 rounded-full border-2 border-white border-t-transparent animate-spin"></div>
@@ -167,30 +193,50 @@ export const LoginPage = () => {
           </button>
         </form>
 
-        {/* Divider */}
-        <div className="flex items-center justify-center gap-3 text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-          <div className="h-px bg-slate-200 flex-1"></div>
-          <span>atau</span>
-          <div className="h-px bg-slate-200 flex-1"></div>
+        {/* Demo Quick Accounts */}
+        <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-xs">
+          <div className="font-bold text-slate-700 flex items-center justify-between">
+            <span>Akun Demo untuk Pengujian:</span>
+            <span className="text-[10px] text-slate-400 font-semibold">Klik untuk isi otomatis</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setEmail("admin@apotekkurnia.com");
+                setPassword("admin123");
+              }}
+              className="px-2.5 py-2 bg-slate-900 text-white rounded-lg font-bold text-left hover:bg-slate-800 transition-colors"
+            >
+              <div className="text-[10px] text-emerald-400">ROLE ADMIN</div>
+              <div className="truncate text-[11px]">admin@apotekkurnia.com</div>
+              <div className="text-[10px] text-slate-400">Pass: admin123</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail("user@apotekkurnia.com");
+                setPassword("password123");
+              }}
+              className="px-2.5 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg font-bold text-left hover:bg-slate-100 transition-colors"
+            >
+              <div className="text-[10px] text-primary">ROLE PELANGGAN</div>
+              <div className="truncate text-[11px]">user@apotekkurnia.com</div>
+              <div className="text-[10px] text-slate-400">Pass: password123</div>
+            </button>
+          </div>
         </div>
-
-        {/* Social logins */}
-        <button
-          onClick={handleGoogleLogin}
-          className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-3.5 rounded-xl transition-all flex items-center justify-center gap-2"
-        >
-          🌐 Masuk dengan Google
-        </button>
 
         {/* Footer Link */}
         <p className="text-center text-xs font-bold text-slate-500">
           Belum punya akun?{" "}
-          <Link href="/register" className="text-[#E91E63] hover:underline">
+          <Link href="/register" className="text-primary hover:underline">
             Daftar Sekarang
           </Link>
         </p>
 
       </div>
+      </ScrollReveal>
     </div>
   );
 };

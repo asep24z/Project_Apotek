@@ -22,7 +22,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: 15000,
     stock: 120,
     description: "Paracetamol 500mg digunakan untuk meredakan nyeri ringan hingga sedang seperti sakit kepala, sakit gigi, serta menurunkan demam.",
-    imageUrl: "💊",
+    imageUrl: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600&auto=format&fit=crop&q=80",
     requiresPrescription: false,
     badge: "Promo",
     deliveryOptions: ["24 Menit", "Reguler"]
@@ -37,7 +37,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: null,
     stock: 80,
     description: "Redoxon Vitamin C + Zinc membantu menjaga daya tahan tubuh dan menangkal radikal bebas. Suplemen effervescent dengan rasa jeruk yang menyegarkan.",
-    imageUrl: "🍋",
+    imageUrl: "https://images.unsplash.com/photo-1550572017-ed240ae0a300?w=600&auto=format&fit=crop&q=80",
     requiresPrescription: false,
     badge: "Terlaris",
     deliveryOptions: ["24 Menit", "1 Jam", "Reguler"]
@@ -52,7 +52,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: null,
     stock: 45,
     description: "Amoxicillin adalah antibiotik penisilin golongan aminopenisilin untuk mengobati infeksi bakteri saluran pernapasan, kulit, saluran kemih, dan telinga.",
-    imageUrl: "💊",
+    imageUrl: "https://images.unsplash.com/photo-1577401239170-897942555fb3?w=600&auto=format&fit=crop&q=80",
     requiresPrescription: true,
     badge: "Butuh Resep",
     deliveryOptions: ["1 Jam", "Reguler"]
@@ -67,7 +67,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: 110000,
     stock: 25,
     description: "Termometer digital OmronMC-246 memberikan pengukuran suhu badan yang cepat, akurat, dan aman. Dapat digunakan melalui mulut, dubur, atau ketiak.",
-    imageUrl: "🌡️",
+    imageUrl: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=600&auto=format&fit=crop&q=80",
     requiresPrescription: false,
     badge: "Diskon",
     deliveryOptions: ["24 Menit", "Reguler"]
@@ -82,7 +82,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: null,
     stock: 150,
     description: "Minyak kayu putih Cap Lang meredakan gejala masuk angin, mual, perut kembung, gatal akibat gigitan serangga, serta menghangatkan tubuh.",
-    imageUrl: "🌿",
+    imageUrl: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=600&auto=format&fit=crop&q=80",
     requiresPrescription: false,
     badge: "Terlaris",
     deliveryOptions: ["24 Menit", "Reguler"]
@@ -97,7 +97,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: 24000,
     stock: 200,
     description: "Antangin JRG membantu meredakan masuk angin, meriang, perut kembung, mual, sakit kepala, dan kelelahan dengan kandungan jahe, royal jelly, dan ginseng.",
-    imageUrl: "🍃",
+    imageUrl: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&auto=format&fit=crop&q=80",
     requiresPrescription: false,
     badge: "Diskon",
     deliveryOptions: ["24 Menit", "Reguler"]
@@ -112,7 +112,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: 98000,
     stock: 40,
     description: "Susu pertumbuhan anak usia 1-3 tahun dengan kandungan minyak ikan, omega 3 & 6, serta zat besi untuk mendukung tumbuh kembang optimal anak.",
-    imageUrl: "🍼",
+    imageUrl: "https://images.unsplash.com/photo-1527153857715-3908f2bae5e8?w=600&auto=format&fit=crop&q=80",
     requiresPrescription: false,
     badge: "Promo",
     deliveryOptions: ["1 Jam", "Reguler"]
@@ -127,7 +127,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: 299000,
     stock: 15,
     description: "Paket lengkap imunisasi vaksin influenza kuadrivalen di gerai Apotek Kurnia terdekat. Termasuk konsultasi dokter, alat suntik steril, dan sertifikat vaksin digital.",
-    imageUrl: "💉",
+    imageUrl: "https://images.unsplash.com/photo-1632053002931-10c007137f61?w=600&auto=format&fit=crop&q=80",
     requiresPrescription: false,
     badge: "Populer",
     deliveryOptions: ["1 Jam", "Reguler"]
@@ -142,7 +142,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: 29000,
     stock: 90,
     description: "Antiseptik luka luar untuk mencegah infeksi pada goresan, luka bakar ringan, luka gores, serta membersihkan area luka secara higienis.",
-    imageUrl: "🩹",
+    imageUrl: "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=600&auto=format&fit=crop&q=80",
     requiresPrescription: false,
     badge: null,
     deliveryOptions: ["24 Menit", "Reguler"]
@@ -157,7 +157,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: null,
     stock: 105,
     description: "Kombinasi vitamin C 500mg dan vitamin B kompleks untuk memulihkan kondisi tubuh setelah sakit, memelihara daya tahan tubuh, dan meningkatkan metabolisme.",
-    imageUrl: "💊",
+    imageUrl: "https://images.unsplash.com/photo-1471864190281-a93a3070b6de?w=600&auto=format&fit=crop&q=80",
     requiresPrescription: false,
     badge: "Terlaris",
     deliveryOptions: ["24 Menit", "Reguler"]
@@ -172,7 +172,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: 720000,
     stock: 10,
     description: "Tensimeter lengan atas otomatis dengan sensor pendeteksi detak jantung tidak teratur dan indikator tekanan darah yang presisi dan mudah dibaca.",
-    imageUrl: "🩺",
+    imageUrl: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=600&auto=format&fit=crop&q=80",
     requiresPrescription: false,
     badge: "Rekomendasi",
     deliveryOptions: ["1 Jam", "Reguler"]
@@ -187,7 +187,7 @@ export const PRODUCTS: Product[] = [
     originalPrice: 27000,
     stock: 65,
     description: "Kondom latex transparan super tipis untuk sensasi maksimal namun tetap memberikan perlindungan dan keamanan tinggi.",
-    imageUrl: "🛡️",
+    imageUrl: "https://images.unsplash.com/photo-1584017911766-d451b3d0e843?w=600&auto=format&fit=crop&q=80",
     requiresPrescription: false,
     badge: "Diskon",
     deliveryOptions: ["24 Menit", "Reguler"]

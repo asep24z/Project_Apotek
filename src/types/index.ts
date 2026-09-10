@@ -8,10 +8,11 @@ export interface Product {
   originalPrice: number | null;
   stock: number;
   description: string;
-  imageUrl: string; // can be emoji, URL path, or illustration
+  imageUrl: string; // URL path to product photo (e.g. /uploads/... or https://...)
   requiresPrescription: boolean;
   badge?: string | null; // e.g. "Promo", "Terlaris", "Diskon"
   deliveryOptions?: ("24 Menit" | "1 Jam" | "Reguler")[];
+  totalSold?: number;
 }
 
 export interface Category {
@@ -32,6 +33,7 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  role?: 'USER' | 'ADMIN';
   address: string;
   phone: string;
 }
